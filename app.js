@@ -9,6 +9,7 @@ import swaggerDocument from './swagger.json' with { type: 'json' };
 import { loadSessionUser } from './src/middleware/auth.js';
 import session from 'express-session';
 import flash from 'connect-flash';
+import swaggerJsdoc from 'swagger-jsdoc';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = Path.dirname(__filename);
@@ -20,7 +21,22 @@ if (process.env.NODE_ENV === 'production' && !sessionSecret) {
     throw new Error('SESSION_SECRET must be set in production.');
 }
 
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+// swagger view api
+const swaggerOptions = {
+    definition: {
+        openapi: '3.0.0',
+        info: {
+            title: 'Kizuna Rail API',
+            version: '1.0.0'
+        }
+    },
+    apis: ['./src/routes/*.js']
+};
+
+const swaggerSpec = swaggerJsdoc(swaggerOptions);
+
+app.use('/api-docs', swaggerUi.serve);
+app.get('/api-docs', swaggerUi.setup(swaggerSpec));
 
 // Add version info to res.locals for access in templates.
 app.use((req, res, next) => {
