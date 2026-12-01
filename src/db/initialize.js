@@ -12,6 +12,8 @@ const starterCollections = [
   ['trains', trains]
 ];
 
+const standardRoles = ['customer', 'admin'];
+
 const initializeDatabase = async (db) => {
   if (!db) {
     throw new Error('A database connection is required to initialize data.');
@@ -19,13 +21,34 @@ const initializeDatabase = async (db) => {
 
   for (const [collectionName, documents] of starterCollections) {
     const collection = db.collection(collectionName);
-    await collection.deleteMany({});
-    await collection.insertMany(documents);
+    await collection.bulkWrite(documents.map((document) => {
+      const key = document.id !== undefined
+        ? { id: document.id }
+        : document.class !== undefined
+          ? { class: document.class }
+          : null;
+
+      if (!key) {
+        throw new Error(`Seed document in ${collectionName} has no stable key.`);
+      }
+
+      return {
+        updateOne: {
+          filter: key,
+          update: { $setOnInsert: document },
+          upsert: true
+        }
+      };
+    }));
+  }
+
+  const roles = db.collection('roles');
+  for (const name of standardRoles) {
+    await roles.updateOne({ name }, { $setOnInsert: { name } }, { upsert: true });
   }
 
   const confirmations = db.collection('confirmations');
-  await confirmations.deleteMany({});
   await confirmations.createIndex({ id: 1 }, { unique: true });
 };
 
-export { initializeDatabase, starterCollections };
+export { initializeDatabase, starterCollections, standardRoles };

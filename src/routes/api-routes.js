@@ -1,15 +1,10 @@
-import { getSchedulesForTrip,
-    getSchedulesForTripAndMont`h,
-} from "../controllers/schedules.js";
-import{    getAllTrips,
+import {
+    getAllTrips,
     getTripById
 } from "../controllers/trips.js";
 import { Router } from 'express';
 
-
 const router = Router();
-
-
 //example 
 /**
  * @swagger

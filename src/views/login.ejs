@@ -1,0 +1,19 @@
+<%- include('./partials/header') %>
+<section>
+    <h1>Login</h1>
+    <% if (loggedOut) { %><p role="status">You have been logged out.</p><% } %>
+    <% successMessages.forEach((message) => { %><p role="status"><%= message %></p><% }); %>
+    <% errorMessages.forEach((message) => { %><p role="alert"><%= message %></p><% }); %>
+    <form action="/login" method="post">
+        <label>
+            Email
+            <input type="email" name="email" autocomplete="email" required>
+        </label>
+        <label>
+            Password
+            <input type="password" name="password" autocomplete="current-password" required>
+        </label>
+        <button type="submit">Login</button>
+    </form>
+</section>
+<%- include('./partials/footer') %>

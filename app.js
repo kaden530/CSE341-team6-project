@@ -6,11 +6,19 @@ import globalMiddleware from './src/middleware/global.js';
 import routes from './src/routes/router.js';
 import swaggerUi from 'swagger-ui-express';
 import swaggerDocument from './swagger.json' with { type: 'json' };
+import { loadSessionUser } from './src/middleware/auth.js';
+import session from 'express-session';
+import flash from 'connect-flash';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = Path.dirname(__filename);
 
 const app = express();
+const sessionSecret = process.env.SESSION_SECRET;
+
+if (process.env.NODE_ENV === 'production' && !sessionSecret) {
+    throw new Error('SESSION_SECRET must be set in production.');
+}
 
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
@@ -19,6 +27,20 @@ app.use((req, res, next) => {
     res.locals.appVersion = pkg.version;
     next();
 });
+
+app.use(session({
+    secret: sessionSecret || 'development-only-secret-change-before-deploy',
+    resave: false,
+    saveUninitialized: false,
+    rolling: true,
+    cookie: {
+        maxAge: 60 * 60 * 1000,
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production'
+    }
+}));
+app.use(flash());
 
 // Configure static files and EJS templates.
 app.use(express.static(Path.join(__dirname, 'public')));
@@ -29,6 +51,7 @@ app.set('views', Path.join(__dirname, 'src/views'));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
+app.use(loadSessionUser);
 app.use(globalMiddleware);
 app.use('/', routes);
 

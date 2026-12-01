@@ -1,0 +1,32 @@
+import bcrypt from 'bcrypt';
+import Role from './schemas/roles.js';
+import User from './schemas/users.js';
+
+const createUser = async ({ displayName, username, email, password }) => {
+  const customer = await Role.findOneAndUpdate(
+    { name: 'customer' },
+    { $setOnInsert: { name: 'customer' } },
+    { new: true, upsert: true }
+  );
+
+  const passwordHash = await bcrypt.hash(password, 12);
+  const user = await User.create({
+    displayName,
+    username,
+    email: email.toLowerCase(),
+    passwordHash,
+    role: customer._id
+  });
+
+  return user._id.toString();
+};
+
+const findUserByEmail = async (email) => {
+  return User.findOne({ email: email.toLowerCase() }).populate('role');
+};
+
+const verifyPassword = async (password, passwordHash) => {
+  return bcrypt.compare(password, passwordHash);
+};
+
+export { createUser, findUserByEmail, verifyPassword };
