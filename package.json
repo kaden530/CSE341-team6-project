@@ -12,7 +12,7 @@
 		"swagger-ui-express": "^5.0.1"
 	},
 	"scripts": {
-		"swagger": "node server.js",
+		"swagger": "node swagger.js",
 		"db:import": "node --env-file=.env src/db/import.js",
 		"dev": "nodemon --env-file=.env server.js",
 		"reset": "node restore.js 3000 3001",
@@ -20,8 +20,7 @@
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"lint": "eslint .",
-		"lint:fix": "eslint . --fix",
-		"swagger": "node swagger.js"
+		"lint:fix": "eslint . --fix"
 	},
 	"type": "module",
 	"version": "1.0.0",

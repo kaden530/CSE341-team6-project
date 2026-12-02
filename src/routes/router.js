@@ -10,8 +10,8 @@ import {
     processLoginForm,
     processLogout
 } from '../controllers/authentication.js';
+import { bookingsAdminPage } from '../controllers/bookings.js';
 import { accountPage, adminDashboardPage, adminUsersPage } from '../controllers/account.js';
-import apiRoutes from './api-routes.js';
 import {
     requirePageLogin,
     requirePageRole
@@ -19,8 +19,6 @@ import {
 
 const router = Router();
 
-// API routes
-router.use(apiRoutes);
 
 // Home page
 router.get('/', homePage);
