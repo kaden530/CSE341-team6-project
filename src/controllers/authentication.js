@@ -23,8 +23,8 @@ const processUserRegistrationForm = async (req, res) => {
             email: email.trim().toLowerCase(),
             password
         });
-        req.flash('success', 'Registration successful! Please log in.');
-        return res.redirect('/login');
+        req.flash('success', 'Registration successful!');
+        return res.redirect('/admin/users');
     } catch (error) {
         console.error('Error registering user:', error);
         req.flash('error', 'An error occurred during registration. Please try again.');

@@ -97,6 +97,39 @@
   background-color: #b15656;
 }
 
+.user-management-header {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto 1.5rem auto;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Create User Button */
+.create-user-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: linear-gradient(135deg, #6ca36f, #4f7f52);
+  color: white;
+  text-decoration: none;
+  font-weight: 600;
+  padding: 0.85rem 1.4rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(79, 127, 82, 0.25);
+  transition: all 0.25s ease;
+}
+
+.create-user-btn:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, #5d9460, #3f6842);
+  box-shadow: 0 6px 16px rgba(79, 127, 82, 0.35);
+}
+
+.create-user-btn:active {
+  transform: translateY(0);
+}
+
 @media (max-width: 768px) {
   .admin-users-container h1 {
     font-size: 2rem;
