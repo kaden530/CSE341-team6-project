@@ -1,0 +1,124 @@
+import {
+  getAllUsers,
+  getUserById,
+  updateUserById,
+  deleteUserById
+} from '../models/users.js';
+
+const getUsers = async (req, res) => {
+  try {
+
+    const sessionUser = req.session.user;
+
+    if (!sessionUser) {
+      return res.status(401).json({
+        error: 'Authentication required'
+      });
+    }
+
+    if (sessionUser.role === 'admin') {
+
+      const users = await getAllUsers();
+
+      return res.json(users);
+
+    }
+
+    const user = await getUserById(sessionUser.id);
+
+    return res.json([user]);
+
+  } catch (error) {
+
+    console.error(error);
+
+    return res.status(500).json({
+      error: 'Failed to load users'
+    });
+
+  }
+};
+
+const updateUser = async (req, res) => {
+
+  try {
+
+    const sessionUser = req.session.user;
+    const targetUserId = req.params.id;
+
+    const isAdmin =
+      sessionUser.role === 'admin';
+
+    const isOwner =
+      sessionUser.id === targetUserId;
+
+    if (!isAdmin && !isOwner) {
+      return res.status(403).json({
+        error: 'Unauthorized'
+      });
+    }
+
+    const updates = {
+      displayName: req.body.displayName,
+      username: req.body.username,
+      email: req.body.email
+    };
+
+    const updatedUser =
+      await updateUserById(
+        targetUserId,
+        updates
+      );
+
+    return res.json(updatedUser);
+
+  } catch (error) {
+
+    console.error(error);
+
+    return res.status(500).json({
+      error: 'Failed to update user'
+    });
+
+  }
+
+};
+
+const deleteUser = async (req, res) => {
+
+  try {
+
+    const sessionUser = req.session.user;
+    const targetUserId = req.params.id;
+
+    const isAdmin =
+      sessionUser.role === 'admin';
+
+    const isOwner =
+      sessionUser.id === targetUserId;
+
+    if (!isAdmin && !isOwner) {
+      return res.status(403).json({
+        error: 'Unauthorized'
+      });
+    }
+
+    await deleteUserById(targetUserId);
+
+    return res.json({
+      success: true
+    });
+
+  } catch (error) {
+
+    console.error(error);
+
+    return res.status(500).json({
+      error: 'Failed to delete user'
+    });
+
+  }
+
+};
+
+export { getUsers, updateUser, deleteUser };

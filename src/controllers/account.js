@@ -14,13 +14,13 @@ const accountPage = async (req, res) => {
 };
 
 const adminUsersPage = async (req, res) => {
-    const users = await User.find({})
-        .select('displayName username email role')
-        .populate('role', 'name')
-        .sort({ displayName: 1 })
-        .lean();
+    // const users = await User.find({})
+    //     .select('displayName username email role')
+    //     .populate('role', 'name')
+    //     .sort({ displayName: 1 })
+    //     .lean();
 
-    return res.render('adminUsers', { title: 'User Management', users });
+    return res.render('adminUsers', { title: 'User Management'});
 };
 
 const adminDashboardPage = (req, res) => {

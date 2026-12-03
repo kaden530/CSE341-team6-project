@@ -1,29 +1,22 @@
 <%- include('./partials/header') %>
-<section>
-    <h1>User Management</h1>
-    <% if (users.length === 0) { %>
-        <p>No users have registered yet.</p>
-    <% } else { %>
-        <table>
-            <thead>
-                <tr>
-                    <th>Display name</th>
-                    <th>Username</th>
-                    <th>Email</th>
-                    <th>Role</th>
-                </tr>
-            </thead>
-            <tbody>
-                <% users.forEach((user) => { %>
-                    <tr>
-                        <td><%= user.displayName %></td>
-                        <td><%= user.username %></td>
-                        <td><%= user.email %></td>
-                        <td><%= user.role?.name || 'Unassigned' %></td>
-                    </tr>
-                <% }); %>
-            </tbody>
-        </table>
-    <% } %>
+<section class="admin-users-container">
+  <h1>User Management</h1>
+
+  <div class="table-container">
+    <table class="users-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody id="usersTableBody"></tbody>
+    </table>
+  </div>
 </section>
+<script src="/js/adminUsers.js"></script>
 <%- include('./partials/footer') %>
