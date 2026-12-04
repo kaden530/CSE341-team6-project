@@ -29,4 +29,28 @@ const verifyPassword = async (password, passwordHash) => {
   return bcrypt.compare(password, passwordHash);
 };
 
-export { createUser, findUserByEmail, verifyPassword };
+
+
+const getAllUsers = async () => {
+  return User.find()
+    .populate('role');
+};
+
+const getUserById = async (id) => {
+  return User.findById(id)
+    .populate('role');
+};
+
+const updateUserById = async (id, updates) => {
+  return User.findByIdAndUpdate(
+    id,
+    updates,
+    { new: true }
+  ).populate('role');
+};
+
+const deleteUserById = async (id) => {
+  return User.findByIdAndDelete(id);
+};
+
+export { createUser, findUserByEmail, verifyPassword, getAllUsers, getUserById, updateUserById, deleteUserById };

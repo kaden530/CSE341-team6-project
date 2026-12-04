@@ -10,6 +10,12 @@ import {
     getSchedulesForTripAndMonth,
 } from "../controllers/schedules.js";
 
+import {
+  getUsers,
+  updateUser,
+  deleteUser
+} from '../controllers/users.js';
+
 const router = Router();
 
 router.get('/trains', trainsApi);
@@ -239,5 +245,11 @@ router.get("/trips/:id/schedules", (req, res) =>
         ? getSchedulesForTripAndMonth(req, res)
         : getSchedulesForTrip(req, res)
 );
+
+router.get('/users', getUsers);
+
+router.put('/users/:id', updateUser);
+
+router.delete('/users/:id', deleteUser);
 
 export default router;
