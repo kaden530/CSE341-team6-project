@@ -18,10 +18,28 @@ const getUsers = async (req, res) => {
 
     if (sessionUser.role === 'admin') {
 
+      const page = parseInt(req.query.page) || 1;
+      const limit = parseInt(req.query.limit) || 10;
+
       const users = await getAllUsers();
 
-      return res.json(users);
+      users.sort((a, b) =>
+        a.username.localeCompare(b.username)
+      );
 
+      const startIndex = (page - 1) * limit;
+      const endIndex = startIndex + limit;
+
+      const paginatedUsers = users.slice(
+        startIndex,
+        endIndex
+      );
+
+      return res.json({
+        users: paginatedUsers,
+        currentPage: page,
+        totalPages: Math.ceil(users.length / limit)
+      });
     }
 
     const user = await getUserById(sessionUser.id);
