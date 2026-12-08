@@ -10,6 +10,19 @@ export async function getAllBookings() {
     return booking.find({}).sort({ bookingDate: -1 }).lean();
 }
 
+export async function getBookingsPage(page, limit) {
+    const [bookings, total] = await Promise.all([
+        booking.find({})
+            .sort({ bookingDate: -1, _id: -1 })
+            .skip((page - 1) * limit)
+            .limit(limit)
+            .lean(),
+        booking.countDocuments({})
+    ]);
+
+    return { bookings, total };
+}
+
 export async function getBookingById(id) {
     if (!mongoose.isValidObjectId(id)) {
         return null;

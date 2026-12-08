@@ -1,9 +1,22 @@
 import { getDb } from '../db/connect.js';
 import {
     createBooking as saveBooking,
-    getAllBookings as findAllBookings,
+    getBookingsPage,
     getBookingById
 } from '../models/bookings.js';
+
+const parsePositiveInteger = (value, defaultValue, maximum = Number.MAX_SAFE_INTEGER) => {
+    if (value === undefined) {
+        return defaultValue;
+    }
+
+    if (typeof value !== 'string' || !/^[1-9]\d*$/.test(value)) {
+        return null;
+    }
+
+    const parsedValue = Number(value);
+    return Number.isSafeInteger(parsedValue) && parsedValue <= maximum ? parsedValue : null;
+};
 
 export const bookingPage = async (req, res) => {
     const { scheduleId } = req.params;
@@ -79,9 +92,26 @@ export const bookingConfirmationPage = async (req, res, next) => {
 };
 
 export const getAllBookings = async (req, res) => {
+    const page = parsePositiveInteger(req.query.page, 1);
+    const limit = parsePositiveInteger(req.query.limit, 10, 100);
+
+    if (page === null || limit === null) {
+        return res.status(400).json({
+            message: 'Page and limit must be positive integers; limit cannot exceed 100.'
+        });
+    }
+
     try {
-        const bookings = await findAllBookings();
-        return res.status(200).json(bookings);
+        const { bookings, total } = await getBookingsPage(page, limit);
+        return res.status(200).json({
+            bookings,
+            pagination: {
+                page,
+                limit,
+                total,
+                totalPages: Math.ceil(total / limit)
+            }
+        });
     } catch (error) {
         console.error('Error fetching bookings:', error);
         return res.status(500).json({ message: 'Internal server error' });

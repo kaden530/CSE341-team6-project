@@ -91,46 +91,83 @@ const hookTrainsCatalog = async () => {
 const hookBookingsAdmin = async () => {
     const listEl = document.getElementById('bookings-list');
     const templateEl = document.getElementById('booking-card-template');
+    const previousButton = document.getElementById('bookings-previous');
+    const nextButton = document.getElementById('bookings-next');
+    const pageStatus = document.getElementById('bookings-page-status');
+    const errorEl = document.getElementById('bookings-error');
 
-    if (!listEl || !templateEl) {
+    if (!listEl || !templateEl || !previousButton || !nextButton || !pageStatus || !errorEl) {
         return;
     }
 
-    try {
-        const response = await fetch('/api/bookings');
-        if (!response.ok) {
-            throw new Error(`Failed to load bookings (${response.status})`);
-        }
+    const pageSize = 10;
+    const pageParam = new URLSearchParams(window.location.search).get('page');
+    const parsedPage = pageParam && /^[1-9]\d*$/.test(pageParam) ? Number(pageParam) : 1;
+    let currentPage = Number.isSafeInteger(parsedPage) ? parsedPage : 1;
+    let totalPages = 0;
 
-        const bookings = await response.json();
-        const fragment = document.createDocumentFragment();
+    const loadPage = async (page) => {
+        errorEl.hidden = true;
+        previousButton.disabled = true;
+        nextButton.disabled = true;
+        try {
+            const response = await fetch(`/api/bookings?page=${page}&limit=${pageSize}`);
+            if (!response.ok) {
+                throw new Error(`Failed to load bookings (${response.status})`);
+            }
 
-        bookings.forEach((booking) => {
-            const card = templateEl.content.cloneNode(true);
-            const createdAt = new Date(booking.bookingDate);
-            const passengerList = card.querySelector('[data-field="passengers"]');
+            const payload = await response.json();
+            const fragment = document.createDocumentFragment();
 
-            card.querySelector('[data-field="id"]').textContent = booking._id;
-            card.querySelector('[data-field="created-at"]').textContent = createdAt.toLocaleString();
-            card.querySelector('[data-field="trip"]').textContent = booking.tripId;
-            card.querySelector('[data-field="schedule"]').textContent = booking.scheduleId;
-            card.querySelector('[data-field="ticket-class"]').textContent = booking.ticketClassId;
-            card.querySelector('[data-field="day"]').textContent = booking.selectedDay || 'Not specified';
+            payload.bookings.forEach((booking) => {
+                const card = templateEl.content.cloneNode(true);
+                const createdAt = new Date(booking.bookingDate);
+                const passengerList = card.querySelector('[data-field="passengers"]');
 
-            booking.passengers.forEach((passenger) => {
-                const item = document.createElement('li');
-                item.textContent =
-                    `${passenger.firstName} ${passenger.lastName} - ${passenger.email} - ${passenger.phone}`;
-                passengerList.appendChild(item);
+                card.querySelector('[data-field="id"]').textContent = booking._id;
+                card.querySelector('[data-field="created-at"]').textContent = createdAt.toLocaleString();
+                card.querySelector('[data-field="trip"]').textContent = booking.tripId;
+                card.querySelector('[data-field="schedule"]').textContent = booking.scheduleId;
+                card.querySelector('[data-field="ticket-class"]').textContent = booking.ticketClassId;
+                card.querySelector('[data-field="day"]').textContent = booking.selectedDay || 'Not specified';
+
+                (booking.passengers || []).forEach((passenger) => {
+                    const item = document.createElement('li');
+                    item.textContent =
+                        `${passenger.firstName} ${passenger.lastName} - ${passenger.email} - ${passenger.phone}`;
+                    passengerList.appendChild(item);
+                });
+
+                fragment.appendChild(card);
             });
 
-            fragment.appendChild(card);
-        });
+            listEl.replaceChildren(fragment);
+            currentPage = payload.pagination.page;
+            totalPages = payload.pagination.totalPages;
+            const url = new URL(window.location.href);
+            if (currentPage === 1) {
+                url.searchParams.delete('page');
+            } else {
+                url.searchParams.set('page', currentPage);
+            }
+            window.history.replaceState(null, '', url);
+            pageStatus.textContent = payload.pagination.total === 0
+                ? 'No bookings found.'
+                : `Page ${currentPage} of ${totalPages} (${payload.pagination.total} bookings)`;
+        } catch (error) {
+            console.error('Unable to load bookings:', error);
+            pageStatus.textContent = 'Bookings could not be loaded.';
+            errorEl.textContent = 'Unable to load bookings right now. Please try again in a moment.';
+            errorEl.hidden = false;
+        } finally {
+            previousButton.disabled = currentPage <= 1;
+            nextButton.disabled = currentPage >= totalPages;
+        }
+    };
 
-        listEl.replaceChildren(fragment);
-    } catch (error) {
-        console.error('Unable to load bookings:', error);
-    }
+    previousButton.addEventListener('click', () => loadPage(currentPage - 1));
+    nextButton.addEventListener('click', () => loadPage(currentPage + 1));
+    await loadPage(currentPage);
 };
 
 const hookTripsCatalog =async() => {

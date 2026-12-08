@@ -2,7 +2,13 @@
 
 <section class="bookings-admin">
     <h1>Bookings</h1>
+    <p id="bookings-error" role="alert" hidden></p>
     <div id="bookings-list"></div>
+    <nav class="bookings-pagination" aria-label="Bookings pages">
+        <button id="bookings-previous" type="button" disabled>Previous</button>
+        <p id="bookings-page-status" aria-live="polite">Loading bookings...</p>
+        <button id="bookings-next" type="button" disabled>Next</button>
+    </nav>
 
     <template id="booking-card-template">
         <article class="booking-card">
