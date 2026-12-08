@@ -18,6 +18,15 @@ const parsePositiveInteger = (value, defaultValue, maximum = Number.MAX_SAFE_INT
     return Number.isSafeInteger(parsedValue) && parsedValue <= maximum ? parsedValue : null;
 };
 
+const sortableBookingFields = new Set([
+    'bookingDate',
+    'tripId',
+    'scheduleId',
+    'ticketClassId',
+    'totalPrice',
+    'status'
+]);
+
 export const bookingPage = async (req, res) => {
     const { scheduleId } = req.params;
 
@@ -93,16 +102,24 @@ export const bookingConfirmationPage = async (req, res, next) => {
 
 export const getAllBookings = async (req, res) => {
     const page = parsePositiveInteger(req.query.page, 1);
-    const limit = parsePositiveInteger(req.query.limit, 10, 100);
+    const limit = parsePositiveInteger(req.query.limit, 10, 10);
+    const sort = req.query.sort === undefined ? 'bookingDate' : req.query.sort;
+    const order = req.query.order === undefined ? 'asc' : req.query.order;
 
-    if (page === null || limit === null) {
+    if (
+        page === null ||
+        limit === null ||
+        typeof sort !== 'string' ||
+        !sortableBookingFields.has(sort) ||
+        !['asc', 'desc'].includes(order)
+    ) {
         return res.status(400).json({
-            message: 'Page and limit must be positive integers; limit cannot exceed 100.'
+            message: 'Invalid pagination or sorting values.'
         });
     }
 
     try {
-        const { bookings, total } = await getBookingsPage(page, limit);
+        const { bookings, total } = await getBookingsPage(page, limit, sort, order);
         return res.status(200).json({
             bookings,
             pagination: {

@@ -7,13 +7,14 @@ export async function createBooking(bookingData) {
 }
 
 export async function getAllBookings() {
-    return booking.find({}).sort({ bookingDate: -1 }).lean();
+    return booking.find({}).sort({ bookingDate: 1, _id: 1 }).lean();
 }
 
-export async function getBookingsPage(page, limit) {
+export async function getBookingsPage(page, limit, sortBy = 'bookingDate', order = 'asc') {
+    const direction = order === 'desc' ? -1 : 1;
     const [bookings, total] = await Promise.all([
         booking.find({})
-            .sort({ bookingDate: -1, _id: -1 })
+            .sort({ [sortBy]: direction, _id: direction })
             .skip((page - 1) * limit)
             .limit(limit)
             .lean(),

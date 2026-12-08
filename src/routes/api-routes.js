@@ -175,11 +175,25 @@ router.get('/api/trips/:id', getTripById);
  *         schema:
  *           type: integer
  *           minimum: 1
- *           maximum: 100
+ *           maximum: 10
  *           default: 10
+ *       - in: query
+ *         name: sort
+ *         description: Field to sort by
+ *         schema:
+ *           type: string
+ *           enum: [bookingDate, tripId, scheduleId, ticketClassId, totalPrice, status]
+ *           default: bookingDate
+ *       - in: query
+ *         name: order
+ *         description: Sort direction
+ *         schema:
+ *           type: string
+ *           enum: [asc, desc]
+ *           default: asc
  *     responses:
  *       200:
- *         description: Bookings retrieved successfully
+ *         description: Bookings retrieved successfully; defaults to bookingDate ascending
  *         content:
  *           application/json:
  *             schema:

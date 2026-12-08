@@ -100,18 +100,33 @@ const hookBookingsAdmin = async () => {
         return;
     }
 
-    const pageSize = 10;
-    const pageParam = new URLSearchParams(window.location.search).get('page');
+    const queryParams = new URLSearchParams(window.location.search);
+    const limitParam = queryParams.get('limit');
+    const parsedPageSize = limitParam === null
+        ? 10
+        : /^[1-9]\d*$/.test(limitParam) ? Number(limitParam) : null;
+    const validPageSize = Number.isSafeInteger(parsedPageSize) && parsedPageSize <= 10;
+    const pageSize = parsedPageSize || 10;
+    const pageParam = queryParams.get('page');
     const parsedPage = pageParam && /^[1-9]\d*$/.test(pageParam) ? Number(pageParam) : 1;
     let currentPage = Number.isSafeInteger(parsedPage) ? parsedPage : 1;
     let totalPages = 0;
+
+    if (!validPageSize) {
+        pageStatus.textContent = 'Invalid page size.';
+        errorEl.textContent = 'Limit must be a positive integer no greater than 10.';
+        errorEl.hidden = false;
+        return;
+    }
 
     const loadPage = async (page) => {
         errorEl.hidden = true;
         previousButton.disabled = true;
         nextButton.disabled = true;
         try {
-            const response = await fetch(`/api/bookings?page=${page}&limit=${pageSize}`);
+            const response = await fetch(
+                `/api/bookings?page=${page}&limit=${pageSize}&sort=bookingDate&order=asc`
+            );
             if (!response.ok) {
                 throw new Error(`Failed to load bookings (${response.status})`);
             }
@@ -149,6 +164,11 @@ const hookBookingsAdmin = async () => {
                 url.searchParams.delete('page');
             } else {
                 url.searchParams.set('page', currentPage);
+            }
+            if (pageSize === 10) {
+                url.searchParams.delete('limit');
+            } else {
+                url.searchParams.set('limit', pageSize);
             }
             window.history.replaceState(null, '', url);
             pageStatus.textContent = payload.pagination.total === 0
