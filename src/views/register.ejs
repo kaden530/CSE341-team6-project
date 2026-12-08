@@ -1,0 +1,26 @@
+<%- include('./partials/header') %>
+<section>
+    <h1>Register</h1>
+    <% successMessages.forEach((message) => { %><p role="status"><%= message %></p><% }); %>
+    <% errorMessages.forEach((message) => { %><p role="alert"><%= message %></p><% }); %>
+    <form action="/register" method="post">
+        <label>
+            Display name
+            <input type="text" name="displayName" autocomplete="name" required>
+        </label>
+        <label>
+            Username
+            <input type="text" name="username" autocomplete="username" required>
+        </label>
+        <label>
+            Email
+            <input type="email" name="email" autocomplete="email" required>
+        </label>
+        <label>
+            Password
+            <input type="password" name="password" autocomplete="new-password" minlength="8" required>
+        </label>
+        <button type="submit">Create account</button>
+    </form>
+</section>
+<%- include('./partials/footer') %>

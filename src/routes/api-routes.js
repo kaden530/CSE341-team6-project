@@ -17,6 +17,10 @@ import {
 } from "../controllers/ticket-classes.js";
 
 
+  getUsers,
+  updateUser,
+  deleteUser
+} from '../controllers/users.js';
 
 const router = Router();
 
@@ -277,5 +281,10 @@ router.get("/ticket-classes", async (req, res) => {
 
   return getAllTicketClassesApi(req, res);
 });
+router.get('/users', getUsers);
+
+router.put('/users/:id', updateUser);
+
+router.delete('/users/:id', deleteUser);
 
 export default router;

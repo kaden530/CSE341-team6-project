@@ -7,6 +7,8 @@ const setLocalVariables = (req, res, next) => {
 
     // Make any query parameters available to all templates
     res.locals.query = req.query;
+    res.locals.successMessages = req.flash('success');
+    res.locals.errorMessages = req.flash('error');
 
     next();
 };
