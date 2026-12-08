@@ -1,10 +1,13 @@
 let currentPage = 1;
 let totalPages = 1;
 
+let currentSearch = '';
+let currentRole = '';
+
 const loadUsers = async (page = 1) => {
 
-  const response =
-    await fetch(`/api/users?page=${page}&limit=10`);
+  const response = await fetch(
+  `/api/users?page=${page}&limit=10&search=${encodeURIComponent(currentSearch)}&role=${encodeURIComponent(currentRole)}`);
 
   const data =
     await response.json();
@@ -126,6 +129,16 @@ const prevPage = () => {
   }
 };
 
+const handleSearch = (event) => {
+  currentSearch = event.target.value;
+  loadUsers(1);
+};
+
+const handleRoleChange = (event) => {
+  currentRole = event.target.value;
+  loadUsers(1);
+};
+
 document.addEventListener('DOMContentLoaded', () => {
 
   loadUsers();
@@ -137,4 +150,13 @@ document.addEventListener('DOMContentLoaded', () => {
   document
     .getElementById('prevPage')
     .addEventListener('click', prevPage);
+
+  document
+    .getElementById('searchInput')
+    .addEventListener('input', handleSearch);
+
+  document
+    .getElementById('roleFilter')
+    .addEventListener('change', handleRoleChange);
+
 });
