@@ -130,6 +130,53 @@
   transform: translateY(0);
 }
 
+/* Pagination Controls */
+
+.pagination-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+
+  padding: 1.25rem;
+  background: white;
+}
+
+.pagination-controls button {
+  background-color: #a7ba9f;
+  color: white;
+
+  border: none;
+  border-radius: 8px;
+
+  padding: 0.75rem 1.5rem;
+
+  font-size: 1.25rem;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: all 0.2s ease;
+}
+
+.pagination-controls button:hover:not(:disabled) {
+  background-color: #8ea286;
+}
+
+.pagination-controls button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+#pageInfo {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #2c3e50;
+
+  min-width: 100px;
+  text-align: center;
+}
+
 @media (max-width: 768px) {
   .admin-users-container h1 {
     font-size: 2rem;
