@@ -97,12 +97,21 @@
   background-color: #b15656;
 }
 
-.user-management-header {
+/* .user-management-header {
   width: 100%;
   max-width: 900px;
   margin: 0 auto 1.5rem auto;
   display: flex;
   justify-content: flex-end;
+} */
+
+.user-management-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  gap: 1rem;
+  flex-wrap: wrap;
 }
 
 /* Create User Button */
@@ -175,6 +184,47 @@
 
   min-width: 100px;
   text-align: center;
+}
+
+.filter-controls {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin: 1.5rem 0;
+  flex-wrap: wrap;
+}
+
+#searchInput {
+  min-width: 380px;
+  padding: 0.75rem 1rem;
+  border: 1px solid #cfd8cf;
+  border-radius: 8px;
+  font-size: 1.25rem;
+  transition: all 0.2s ease;
+}
+
+#searchInput:focus {
+  outline: none;
+  border-color: #6b9d74;
+  box-shadow: 0 0 0 3px rgba(107, 157, 116, 0.2);
+}
+
+#roleFilter {
+  min-height: 40px;
+  min-width: 170px;
+  padding: 0.75rem 1rem;
+  border: 1px solid #cfd8cf;
+  border-radius: 8px;
+  font-size: 1.25rem;
+  background-color: white;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+#roleFilter:focus {
+  outline: none;
+  border-color: #6b9d74;
+  box-shadow: 0 0 0 3px rgba(107, 157, 116, 0.2);
 }
 
 @media (max-width: 768px) {
