@@ -32,11 +32,11 @@ router.get('/trains', trainsPage);
 // API routes
 router.use('/api', apiRoutes);
 
-// Bookings admin page
-router.get('/bookings-admin', bookingsAdminPage);
-
 // Rail trips
 router.use('/trips', railTripsRouter);
+
+// Bookings admin page
+router.get('/bookings-admin', bookingsAdminPage);
 
 // Test 500 error page
 router.get('/500', testErrorPage);
