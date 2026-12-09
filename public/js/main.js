@@ -95,12 +95,33 @@ const hookBookingsAdmin = async () => {
     const nextButton = document.getElementById('bookings-next');
     const pageStatus = document.getElementById('bookings-page-status');
     const errorEl = document.getElementById('bookings-error');
+    const filtersForm = document.getElementById('bookings-filters');
+    const ticketClassFilter = document.getElementById('ticket-class-filter');
+    const startDateFilter = document.getElementById('booking-start-date');
+    const endDateFilter = document.getElementById('booking-end-date');
+    const clearFiltersButton = document.getElementById('clear-booking-filters');
 
-    if (!listEl || !templateEl || !previousButton || !nextButton || !pageStatus || !errorEl) {
+    if (
+        !listEl ||
+        !templateEl ||
+        !previousButton ||
+        !nextButton ||
+        !pageStatus ||
+        !errorEl ||
+        !filtersForm ||
+        !ticketClassFilter ||
+        !startDateFilter ||
+        !endDateFilter ||
+        !clearFiltersButton
+    ) {
         return;
     }
 
     const queryParams = new URLSearchParams(window.location.search);
+    ticketClassFilter.value = queryParams.get('ticketClassId') || '';
+    startDateFilter.value = queryParams.get('startDate') || '';
+    endDateFilter.value = queryParams.get('endDate') || '';
+
     const limitParam = queryParams.get('limit');
     const parsedPageSize = limitParam === null
         ? 10
@@ -121,12 +142,33 @@ const hookBookingsAdmin = async () => {
 
     const loadPage = async (page) => {
         errorEl.hidden = true;
+        if (startDateFilter.value && endDateFilter.value && startDateFilter.value > endDateFilter.value) {
+            errorEl.textContent = 'The start date must be on or before the end date.';
+            errorEl.hidden = false;
+            pageStatus.textContent = 'Invalid booking date range.';
+            return;
+        }
+
         previousButton.disabled = true;
         nextButton.disabled = true;
         try {
-            const response = await fetch(
-                `/api/bookings?page=${page}&limit=${pageSize}&sort=bookingDate&order=asc`
-            );
+            const params = new URLSearchParams({
+                page: String(page),
+                limit: String(pageSize),
+                sort: 'bookingDate',
+                order: 'asc'
+            });
+            if (ticketClassFilter.value) {
+                params.set('ticketClassId', ticketClassFilter.value);
+            }
+            if (startDateFilter.value) {
+                params.set('startDate', startDateFilter.value);
+            }
+            if (endDateFilter.value) {
+                params.set('endDate', endDateFilter.value);
+            }
+
+            const response = await fetch(`/api/bookings?${params}`);
             if (!response.ok) {
                 throw new Error(`Failed to load bookings (${response.status})`);
             }
@@ -170,6 +212,18 @@ const hookBookingsAdmin = async () => {
             } else {
                 url.searchParams.set('limit', pageSize);
             }
+            const filters = {
+                ticketClassId: ticketClassFilter.value,
+                startDate: startDateFilter.value,
+                endDate: endDateFilter.value
+            };
+            Object.entries(filters).forEach(([key, value]) => {
+                if (value) {
+                    url.searchParams.set(key, value);
+                } else {
+                    url.searchParams.delete(key);
+                }
+            });
             window.history.replaceState(null, '', url);
             pageStatus.textContent = payload.pagination.total === 0
                 ? 'No bookings found.'
@@ -187,6 +241,16 @@ const hookBookingsAdmin = async () => {
 
     previousButton.addEventListener('click', () => loadPage(currentPage - 1));
     nextButton.addEventListener('click', () => loadPage(currentPage + 1));
+    filtersForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        loadPage(1);
+    });
+    clearFiltersButton.addEventListener('click', () => {
+        ticketClassFilter.value = '';
+        startDateFilter.value = '';
+        endDateFilter.value = '';
+        loadPage(1);
+    });
     await loadPage(currentPage);
 };
 

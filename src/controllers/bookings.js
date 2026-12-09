@@ -27,6 +27,23 @@ const sortableBookingFields = new Set([
     'status'
 ]);
 
+const parseDateFilter = (value) => {
+    if (value === undefined || value === '') {
+        return { valid: true, date: null, value: null };
+    }
+
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+        return { valid: false, date: null, value: null };
+    }
+
+    const date = new Date(`${value}T00:00:00.000Z`);
+    if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) {
+        return { valid: false, date: null, value: null };
+    }
+
+    return { valid: true, date, value };
+};
+
 export const bookingPage = async (req, res) => {
     const { scheduleId } = req.params;
 
@@ -105,21 +122,47 @@ export const getAllBookings = async (req, res) => {
     const limit = parsePositiveInteger(req.query.limit, 10, 10);
     const sort = req.query.sort === undefined ? 'bookingDate' : req.query.sort;
     const order = req.query.order === undefined ? 'asc' : req.query.order;
+    const ticketClassId = req.query.ticketClassId === '' ? undefined : req.query.ticketClassId;
+    const startDate = parseDateFilter(req.query.startDate);
+    const endDate = parseDateFilter(req.query.endDate);
 
     if (
         page === null ||
         limit === null ||
         typeof sort !== 'string' ||
         !sortableBookingFields.has(sort) ||
-        !['asc', 'desc'].includes(order)
+        !['asc', 'desc'].includes(order) ||
+        (ticketClassId !== undefined && (
+            typeof ticketClassId !== 'string' ||
+            ticketClassId.length > 50
+        )) ||
+        !startDate.valid ||
+        !endDate.valid ||
+        (startDate.value && endDate.value && startDate.value > endDate.value)
     ) {
         return res.status(400).json({
-            message: 'Invalid pagination or sorting values.'
+            message: 'Invalid pagination, sorting, or booking filter values.'
         });
     }
 
     try {
-        const { bookings, total } = await getBookingsPage(page, limit, sort, order);
+        const filters = {};
+        if (ticketClassId !== undefined) {
+            filters.ticketClassId = ticketClassId;
+        }
+
+        const bookingDate = {};
+        if (startDate.date) {
+            bookingDate.$gte = startDate.date;
+        }
+        if (endDate.date) {
+            bookingDate.$lt = new Date(endDate.date.getTime() + 24 * 60 * 60 * 1000);
+        }
+        if (Object.keys(bookingDate).length > 0) {
+            filters.bookingDate = bookingDate;
+        }
+
+        const { bookings, total } = await getBookingsPage(page, limit, sort, order, filters);
         return res.status(200).json({
             bookings,
             pagination: {
@@ -135,6 +178,14 @@ export const getAllBookings = async (req, res) => {
     }
 };
 
-export const bookingsAdminPage = (req, res) => {
-    return res.render('bookings', { title: 'Bookings Admin' });
+export const bookingsAdminPage = async (req, res, next) => {
+    try {
+        const ticketClasses = await getDb().collection('ticketClasses').find({}).sort({ class: 1 }).toArray();
+        return res.render('bookings', {
+            title: 'Bookings Admin',
+            ticketClasses
+        });
+    } catch (error) {
+        return next(error);
+    }
 };

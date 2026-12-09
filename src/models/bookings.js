@@ -10,15 +10,15 @@ export async function getAllBookings() {
     return booking.find({}).sort({ bookingDate: 1, _id: 1 }).lean();
 }
 
-export async function getBookingsPage(page, limit, sortBy = 'bookingDate', order = 'asc') {
+export async function getBookingsPage(page, limit, sortBy = 'bookingDate', order = 'asc', filters = {}) {
     const direction = order === 'desc' ? -1 : 1;
     const [bookings, total] = await Promise.all([
-        booking.find({})
+        booking.find(filters)
             .sort({ [sortBy]: direction, _id: direction })
             .skip((page - 1) * limit)
             .limit(limit)
             .lean(),
-        booking.countDocuments({})
+        booking.countDocuments(filters)
     ]);
 
     return { bookings, total };
