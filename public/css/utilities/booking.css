@@ -11,6 +11,39 @@
         color: #b42318;
     }
 
+    .bookings-filters {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        gap: var(--space-md);
+        margin-bottom: var(--space-xl);
+
+        .booking-filter-field {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-xs);
+        }
+
+        .booking-filter-field label {
+            font-weight: 600;
+        }
+
+        select,
+        input,
+        button {
+            min-height: 2.5rem;
+            padding: var(--space-xs) var(--space-sm);
+            border: 1px solid var(--clr-border);
+            border-radius: var(--radius-md);
+            background: var(--clr-surface);
+            color: var(--clr-text-primary);
+        }
+
+        button {
+            cursor: pointer;
+        }
+    }
+
     .bookings-pagination {
         display: flex;
         align-items: center;

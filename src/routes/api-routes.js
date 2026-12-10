@@ -199,6 +199,24 @@ router.get('/trips/:id', getTripById);
  *           type: string
  *           enum: [asc, desc]
  *           default: asc
+ *       - in: query
+ *         name: ticketClassId
+ *         description: Filter bookings by ticket class
+ *         schema:
+ *           type: string
+ *           example: premium
+ *       - in: query
+ *         name: startDate
+ *         description: Inclusive start of the booking-date range
+ *         schema:
+ *           type: string
+ *           format: date
+ *       - in: query
+ *         name: endDate
+ *         description: Inclusive end of the booking-date range
+ *         schema:
+ *           type: string
+ *           format: date
  *     responses:
  *       200:
  *         description: Bookings retrieved successfully; defaults to bookingDate ascending
@@ -245,7 +263,7 @@ router.get('/trips/:id', getTripById);
  *                     totalPages:
  *                       type: integer
  *       400:
- *         description: Invalid page or limit value
+ *         description: Invalid pagination, sorting, or filter value
  *         content:
  *           application/json:
  *             schema:
