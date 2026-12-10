@@ -2,11 +2,27 @@
 <section class="admin-users-container">
   <h1>User Management</h1>
   <div class="user-management-header">
+
+    <div class="filter-controls">
+      <input
+        type="text"
+        id="searchInput"
+        placeholder="Search by name, username, or email"
+      />
+
+      <select id="roleFilter">
+        <option value="">All Roles</option>
+        <option value="admin">Admin</option>
+        <option value="customer">Customer</option>
+      </select>
+    </div>
+
     <a href="/register" class="create-user-btn">
       <i class="fas fa-user-plus"></i>
       Create User
     </a>
   </div>
+  
   <div class="table-container">
   
     <table class="users-table">
@@ -22,6 +38,13 @@
 
       <tbody id="usersTableBody"></tbody>
     </table>
+    <div class="pagination-controls">
+      <button id="prevPage">Previous</button>
+
+      <span id="pageInfo"></span>
+
+      <button id="nextPage">Next</button>
+    </div>
   </div>
 </section>
 <script src="/js/adminUsers.js"></script>

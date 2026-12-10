@@ -5,27 +5,9 @@ import {
     getBookingById
 } from '../models/bookings.js';
 
-const parsePositiveInteger = (value, defaultValue, maximum = Number.MAX_SAFE_INTEGER) => {
-    if (value === undefined) {
-        return defaultValue;
-    }
-
-    if (typeof value !== 'string' || !/^[1-9]\d*$/.test(value)) {
-        return null;
-    }
-
-    const parsedValue = Number(value);
-    return Number.isSafeInteger(parsedValue) && parsedValue <= maximum ? parsedValue : null;
-};
-
-const sortableBookingFields = new Set([
-    'bookingDate',
-    'tripId',
-    'scheduleId',
-    'ticketClassId',
-    'totalPrice',
-    'status'
-]);
+import {
+  getAllTicketClasses
+} from '../models/ticket-classes.js';   
 
 export const bookingPage = async (req, res) => {
     const { scheduleId } = req.params;
@@ -33,7 +15,7 @@ export const bookingPage = async (req, res) => {
     const db = getDb();
     const schedule = await db.collection('schedules').findOne({ id: Number(scheduleId) });
     const trip = await db.collection('trips').findOne({ id: schedule.tripId });
-    const ticketClasses = await db.collection('ticketClasses').find({}).toArray();
+    const ticketClasses = await getAllTicketClasses();
     const ticketOptions = ticketClasses.map((ticketClass) => ({
         class: ticketClass.class,
         name: ticketClass.name,

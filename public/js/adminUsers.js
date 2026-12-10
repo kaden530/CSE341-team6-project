@@ -1,10 +1,22 @@
-const loadUsers = async () => {
+let currentPage = 1;
+let totalPages = 1;
 
-  const response =
-    await fetch('/api/users');
+let currentSearch = '';
+let currentRole = '';
 
-  const users =
+const loadUsers = async (page = 1) => {
+
+  const response = await fetch(
+  `/api/users?page=${page}&limit=10&search=${encodeURIComponent(currentSearch)}&role=${encodeURIComponent(currentRole)}`);
+
+  const data =
     await response.json();
+
+  const users = data.users;
+
+  currentPage = data.currentPage;
+  totalPages = data.totalPages;
+
 
   const tbody =
     document.getElementById(
@@ -44,6 +56,15 @@ const loadUsers = async () => {
       </tr>
     `;
   });
+
+  document.getElementById('pageInfo').textContent =
+  `Page ${currentPage} of ${totalPages}`;
+
+  document.getElementById('prevPage').disabled =
+    currentPage === 1;
+
+  document.getElementById('nextPage').disabled =
+    currentPage === totalPages;
 
 };
 
@@ -96,6 +117,46 @@ const removeUser = async (id) => {
 
 };
 
+const nextPage = () => {
+  if (currentPage < totalPages) {
+    loadUsers(currentPage + 1);
+  }
+};
+
+const prevPage = () => {
+  if (currentPage > 1) {
+    loadUsers(currentPage - 1);
+  }
+};
+
+const handleSearch = (event) => {
+  currentSearch = event.target.value;
+  loadUsers(1);
+};
+
+const handleRoleChange = (event) => {
+  currentRole = event.target.value;
+  loadUsers(1);
+};
+
 document.addEventListener('DOMContentLoaded', () => {
+
   loadUsers();
+
+  document
+    .getElementById('nextPage')
+    .addEventListener('click', nextPage);
+
+  document
+    .getElementById('prevPage')
+    .addEventListener('click', prevPage);
+
+  document
+    .getElementById('searchInput')
+    .addEventListener('input', handleSearch);
+
+  document
+    .getElementById('roleFilter')
+    .addEventListener('change', handleRoleChange);
+
 });
