@@ -21,6 +21,7 @@ import {
   updateUser,
   deleteUser
 } from '../controllers/users.js';
+import { requireApiRole } from '../middleware/auth.js';
 
 const router = Router();
 
@@ -167,44 +168,91 @@ router.get('/trips/:id', getTripById);
  * @swagger
  * /api/bookings:
  *   get:
- *     summary: Get all bookings
+ *     summary: Get a paginated list of bookings
  *     tags:
  *       - Bookings
+ *     parameters:
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           default: 1
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           maximum: 10
+ *           default: 10
+ *       - in: query
+ *         name: sort
+ *         description: Field to sort by
+ *         schema:
+ *           type: string
+ *           enum: [bookingDate, tripId, scheduleId, ticketClassId, totalPrice, status]
+ *           default: bookingDate
+ *       - in: query
+ *         name: order
+ *         description: Sort direction
+ *         schema:
+ *           type: string
+ *           enum: [asc, desc]
+ *           default: asc
  *     responses:
  *       200:
- *         description: Bookings retrieved successfully
- *                 type: object
- *                 required:
- *                   - _id
- *                   - tripId
- *                   - scheduleId
- *                   - ticketClassId
- *                   - passengers
- *                   - totalPrice
- *                   - bookingDate
- *                   - status
- *                 properties:
- *                   _id:
- *                     type: string
- *                   tripId:
- *                     type: string
- *                   scheduleId:
- *                     oneOf:
- *                       - type: string
- *                       - type: integer
- *                   ticketClassId:
- *                     type: string
- *                   passengers:
- *                     type: array
- *                     items:
- *                       type: object
- *                   totalPrice:
- *                     type: number
- *                   bookingDate:
- *                     type: string
- *                     format: date-time
- *                   status:
- *                     type: string
+ *         description: Bookings retrieved successfully; defaults to bookingDate ascending
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 bookings:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       _id:
+ *                         type: string
+ *                       tripId:
+ *                         type: string
+ *                       scheduleId:
+ *                         oneOf:
+ *                           - type: string
+ *                           - type: integer
+ *                       ticketClassId:
+ *                         type: string
+ *                       passengers:
+ *                         type: array
+ *                         items:
+ *                           type: object
+ *                       totalPrice:
+ *                         type: number
+ *                       bookingDate:
+ *                         type: string
+ *                         format: date-time
+ *                       status:
+ *                         type: string
+ *                 pagination:
+ *                   type: object
+ *                   properties:
+ *                     page:
+ *                       type: integer
+ *                     limit:
+ *                       type: integer
+ *                     total:
+ *                       type: integer
+ *                     totalPages:
+ *                       type: integer
+ *       400:
+ *         description: Invalid page or limit value
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
  *       500:
  *         description: Internal server error
  *         content:
@@ -216,7 +264,7 @@ router.get('/trips/:id', getTripById);
  *                   type: string
  *                   example: Internal server error
  */
-router.get('/bookings', getAllBookings);
+router.get('/bookings', requireApiRole('admin'), getAllBookings);
 
 /**
  * @openapi

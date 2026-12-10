@@ -1,7 +1,7 @@
 import { getDb } from '../db/connect.js';
 import {
     createBooking as saveBooking,
-    getAllBookings as findAllBookings,
+    getBookingsPage,
     getBookingById
 } from '../models/bookings.js';
 
@@ -83,9 +83,34 @@ export const bookingConfirmationPage = async (req, res, next) => {
 };
 
 export const getAllBookings = async (req, res) => {
+    const page = parsePositiveInteger(req.query.page, 1);
+    const limit = parsePositiveInteger(req.query.limit, 10, 10);
+    const sort = req.query.sort === undefined ? 'bookingDate' : req.query.sort;
+    const order = req.query.order === undefined ? 'asc' : req.query.order;
+
+    if (
+        page === null ||
+        limit === null ||
+        typeof sort !== 'string' ||
+        !sortableBookingFields.has(sort) ||
+        !['asc', 'desc'].includes(order)
+    ) {
+        return res.status(400).json({
+            message: 'Invalid pagination or sorting values.'
+        });
+    }
+
     try {
-        const bookings = await findAllBookings();
-        return res.status(200).json(bookings);
+        const { bookings, total } = await getBookingsPage(page, limit, sort, order);
+        return res.status(200).json({
+            bookings,
+            pagination: {
+                page,
+                limit,
+                total,
+                totalPages: Math.ceil(total / limit)
+            }
+        });
     } catch (error) {
         console.error('Error fetching bookings:', error);
         return res.status(500).json({ message: 'Internal server error' });
