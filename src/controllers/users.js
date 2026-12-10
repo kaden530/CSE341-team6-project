@@ -18,10 +18,45 @@ const getUsers = async (req, res) => {
 
     if (sessionUser.role === 'admin') {
 
-      const users = await getAllUsers();
+      const page = parseInt(req.query.page) || 1;
+      const limit = parseInt(req.query.limit) || 10;
 
-      return res.json(users);
+      const search = (req.query.search || '').toLowerCase();
+      const role = req.query.role || '';
 
+      let users = await getAllUsers();  
+
+      users = users.filter((user) => {
+        const matchesRole =
+          !role ||
+          user.role?.name?.toLowerCase() === role.toLowerCase();          
+
+        const matchesSearch =
+          !search ||
+          user.username?.toLowerCase().includes(search) ||
+          user.email?.toLowerCase().includes(search) ||
+          user.displayName?.toLowerCase().includes(search);
+
+        return matchesRole && matchesSearch;
+      });
+
+      users.sort((a, b) =>
+        a.username.localeCompare(b.username)
+      );
+
+      const startIndex = (page - 1) * limit;
+      const endIndex = startIndex + limit;
+
+      const paginatedUsers = users.slice(
+        startIndex,
+        endIndex
+      );
+
+      return res.json({
+        users: paginatedUsers,
+        currentPage: page,
+        totalPages: Math.ceil(users.length / limit)
+      });
     }
 
     const user = await getUserById(sessionUser.id);
