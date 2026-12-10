@@ -17,7 +17,6 @@ const bookingSchema = new mongoose.Schema(
         tripId: { type: String, required: true, trim: true },
         scheduleId: { type: mongoose.Schema.Types.Mixed, required: true },
         ticketClassId: { type: String, required: true, trim: true },
-        userId: { type: String, trim: true },
         passengers: {
             type: [passengerSchema],
             required: true,
