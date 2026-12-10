@@ -10,15 +10,15 @@ export async function getAllBookings() {
     return booking.find({}).sort({ bookingDate: 1, _id: 1 }).lean();
 }
 
-export async function getBookingsPage(page, limit, sortBy = 'bookingDate', order = 'asc') {
+export async function getBookingsPage(page, limit, sortBy = 'bookingDate', order = 'asc', filter = {}) {
     const direction = order === 'desc' ? -1 : 1;
     const [bookings, total] = await Promise.all([
-        booking.find({})
+        booking.find(filter)
             .sort({ [sortBy]: direction, _id: direction })
             .skip((page - 1) * limit)
             .limit(limit)
             .lean(),
-        booking.countDocuments({})
+        booking.countDocuments(filter)
     ]);
 
     return { bookings, total };
@@ -30,4 +30,24 @@ export async function getBookingById(id) {
     }
 
     return booking.findById(id).lean();
+}
+
+export async function updateBookingById(id, updates) {
+    if (!mongoose.isValidObjectId(id)) {
+        return null;
+    }
+
+    return booking.findByIdAndUpdate(
+        id,
+        { $set: updates },
+        { new: true, runValidators: true }
+    ).lean();
+}
+
+export async function deleteBookingById(id) {
+    if (!mongoose.isValidObjectId(id)) {
+        return null;
+    }
+
+    return booking.findByIdAndDelete(id).lean();
 }
