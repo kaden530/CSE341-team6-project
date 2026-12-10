@@ -18,6 +18,7 @@ import {
 
 import {
   getUsers,
+  getSingleUser,
   updateUser,
   deleteUser
 } from '../controllers/users.js';
@@ -281,7 +282,11 @@ router.get("/ticket-classes", async (req, res) => {
 
   return getAllTicketClassesApi(req, res);
 });
+
+
 router.get('/users', getUsers);
+
+router.get('/users/:id', getSingleUser);
 
 router.put('/users/:id', updateUser);
 
