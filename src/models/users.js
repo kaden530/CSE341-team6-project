@@ -32,13 +32,15 @@ const verifyPassword = async (password, passwordHash) => {
 
 
 const getAllUsers = async () => {
-  return User.find()
-    .populate('role');
+ return User.find()
+  .select('-passwordHash')
+  .populate('role');
 };
 
 const getUserById = async (id) => {
-  return User.findById(id)
-    .populate('role');
+ return User.findById(id)
+  .select('-passwordHash')
+  .populate('role');
 };
 
 const updateUserById = async (id, updates) => {
