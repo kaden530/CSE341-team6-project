@@ -3,6 +3,30 @@
 <section class="bookings-admin">
     <h1>Bookings</h1>
     <p id="bookings-error" role="alert" hidden></p>
+    <form id="bookings-filters" class="bookings-filters">
+        <div class="booking-filter-field">
+            <label for="ticket-class-filter">Ticket class</label>
+            <select id="ticket-class-filter">
+                <option value="">All ticket classes</option>
+                <% ticketClasses.forEach((ticketClass) => { %>
+                    <option value="<%= ticketClass.class %>"><%= ticketClass.name %></option>
+                <% }); %>
+            </select>
+        </div>
+
+        <div class="booking-filter-field">
+            <label for="booking-start-date">Booking date from</label>
+            <input id="booking-start-date" type="date">
+        </div>
+
+        <div class="booking-filter-field">
+            <label for="booking-end-date">Booking date to</label>
+            <input id="booking-end-date" type="date">
+        </div>
+
+        <button type="submit">Apply filters</button>
+        <button id="clear-booking-filters" type="button">Clear filters</button>
+    </form>
     <div id="bookings-list"></div>
     <nav class="bookings-pagination" aria-label="Bookings pages">
         <button id="bookings-previous" type="button" disabled>Previous</button>
