@@ -4,7 +4,13 @@ import{
   getTripById
 } from "../controllers/trips.js";
 import { Router } from 'express';
-import { getAllBookings } from '../controllers/bookings.js';
+import {
+  createBookingApi,
+  deleteBooking,
+  getAllBookings,
+  getBooking,
+  updateBooking
+} from '../controllers/bookings.js';
 import { trainsApi } from './trains.js';
 import {
     getSchedulesForTrip,
@@ -22,7 +28,7 @@ import {
   updateUser,
   deleteUser
 } from '../controllers/users.js';
-import { requireApiRole } from '../middleware/auth.js';
+import { requireApiLogin } from '../middleware/auth.js';
 
 const router = Router();
 
@@ -169,7 +175,8 @@ router.get('/trips/:id', getTripById);
  * @swagger
  * /api/bookings:
  *   get:
- *     summary: Get a paginated list of bookings
+ *     summary: Get a paginated list of bookings visible to the authenticated user
+ *     description: Administrators can see all bookings. Standard users can see only their own bookings.
  *     tags:
  *       - Bookings
  *     parameters:
@@ -282,8 +289,91 @@ router.get('/trips/:id', getTripById);
  *                 message:
  *                   type: string
  *                   example: Internal server error
+ *       401:
+ *         description: Authentication required
  */
-router.get('/bookings', requireApiRole('admin'), getAllBookings);
+router.get('/bookings', requireApiLogin, getAllBookings);
+
+/**
+ * @openapi
+ * /api/bookings:
+ *   post:
+ *     summary: Create a booking for the authenticated user
+ *     tags: [Bookings]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [tripId, scheduleId, ticketClassId, passengers]
+ *             properties:
+ *               tripId: { type: string }
+ *               scheduleId: { type: integer }
+ *               ticketClassId: { type: string }
+ *               passengers:
+ *                 type: array
+ *                 minItems: 1
+ *                 maxItems: 8
+ *                 items: { type: object }
+ *               selectedDay: { type: string }
+ *     responses:
+ *       201: { description: Booking created }
+ *       400: { description: Invalid booking references or passenger data }
+ *       401: { description: Authentication required }
+ * /api/bookings/{id}:
+ *   parameters:
+ *     - in: path
+ *       name: id
+ *       required: true
+ *       schema: { type: string }
+ *   get:
+ *     summary: Get a booking visible to the authenticated user
+ *     tags: [Bookings]
+ *     responses:
+ *       200: { description: Booking returned }
+ *       401: { description: Authentication required }
+ *       403: { description: Booking belongs to another user }
+ *       404: { description: Booking not found }
+ *   put:
+ *     summary: Update a booking owned by the user or accessible to an administrator
+ *     tags: [Bookings]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               tripId: { type: string }
+ *               scheduleId: { type: integer }
+ *               ticketClassId: { type: string }
+ *               passengers:
+ *                 type: array
+ *                 minItems: 1
+ *                 maxItems: 8
+ *                 items: { type: object }
+ *               selectedDay: { type: string }
+ *               status: { type: string }
+ *     responses:
+ *       200: { description: Booking updated }
+ *       400: { description: Invalid booking data }
+ *       401: { description: Authentication required }
+ *       403: { description: Booking belongs to another user }
+ *       404: { description: Booking not found }
+ *   delete:
+ *     summary: Delete a booking owned by the user or accessible to an administrator
+ *     tags: [Bookings]
+ *     responses:
+ *       200: { description: Booking deleted }
+ *       401: { description: Authentication required }
+ *       403: { description: Booking belongs to another user }
+ *       404: { description: Booking not found }
+ */
+router.post('/bookings', requireApiLogin, createBookingApi);
+router.get('/bookings/:id', requireApiLogin, getBooking);
+router.put('/bookings/:id', requireApiLogin, updateBooking);
+router.delete('/bookings/:id', requireApiLogin, deleteBooking);
 
 /**
  * @openapi

@@ -31,3 +31,23 @@ export async function getBookingById(id) {
 
     return booking.findById(id).lean();
 }
+
+export async function updateBookingById(id, updates) {
+    if (!mongoose.isValidObjectId(id)) {
+        return null;
+    }
+
+    return booking.findByIdAndUpdate(
+        id,
+        { $set: updates },
+        { new: true, runValidators: true }
+    ).lean();
+}
+
+export async function deleteBookingById(id) {
+    if (!mongoose.isValidObjectId(id)) {
+        return null;
+    }
+
+    return booking.findByIdAndDelete(id).lean();
+}
